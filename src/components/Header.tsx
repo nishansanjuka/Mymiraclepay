@@ -15,7 +15,7 @@ export function Header() {
   return (
     <header className="print:hidden sticky top-0 z-40 border-b border-navy/5 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Logo className="h-11 w-auto" />
+        <Logo className="h-8 w-auto sm:h-9" />
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {NAV.map((n) => (
             <Link

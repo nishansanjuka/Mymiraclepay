@@ -8,9 +8,7 @@ export function Footer() {
     <footer className="print:hidden mt-16 bg-navy text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="inline-flex rounded-2xl bg-white p-2">
-            <Logo className="h-12 w-auto" />
-          </div>
+          <Logo variant="dark" className="h-16 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
             Reloads and bill payments for every major provider in Sri Lanka, in one simple place.
           </p>

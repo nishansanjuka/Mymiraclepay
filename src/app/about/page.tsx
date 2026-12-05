@@ -16,7 +16,7 @@ export default function AboutPage() {
             Everyday payments, <span className="text-gradient">simplified.</span>
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-white/80">
-            Miracle Pay is a convenient digital platform designed to simplify everyday utility bill payments. From electricity and
+            My Miracle Pay is a convenient digital platform designed to simplify everyday utility bill payments. From electricity and
             water to telecommunications and other essential services, we bring multiple payment options together in one accessible
             platform, making everyday payments easier, faster and more convenient.
           </p>

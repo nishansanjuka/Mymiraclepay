@@ -42,6 +42,29 @@ export const CATEGORIES: Category[] = [
   { id: "driver", label: "Drivers", description: "PickMe & Uber", zreloadType: "TAXI" },
 ];
 
+/** Logo tile for each brand, in /public/logos (square 256px PNGs). */
+export const BRAND_LOGOS: Record<string, string> = {
+  dialog: "dialog",
+  dialogtv: "dialogtv",
+  mobitel: "mobitel",
+  hutch: "hutch",
+  airtel: "airtel",
+  ceb: "ceb",
+  leco: "leco",
+  water: "water",
+  slt: "slt",
+  sltfibre: "sltfibre",
+  smarthome: "smarthome",
+  sltcitylink: "slt",
+  peotv: "peotv",
+  ezcash: "ezcash",
+  mcash: "mcash",
+  pickme: "pickme",
+  uber: "uber",
+  ubereats: "ubereats",
+};
+
+/** Fallback letter tile, used only if a brand has no logo. */
 export const BRANDS: Record<string, { bg: string; fg: string; mark: string }> = {
   dialog: { bg: "#b5121b", fg: "#ffffff", mark: "D" },
   mobitel: { bg: "#00a651", fg: "#ffffff", mark: "M" },
@@ -85,17 +108,17 @@ export const PROVIDERS: Provider[] = [
   // ---- Fixed line / Internet ----
   { key: "slt-prepaid", name: "Sri Lanka Telecom - Prepaid", short: "SLT", plan: "Prepaid", code: "SLTP", category: "internet", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 100000, quickAmounts: BILL_AMOUNTS },
   { key: "slt-postpaid", name: "Sri Lanka Telecom - Postpaid", short: "SLT", plan: "Postpaid", code: "SLTB", category: "internet", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
-  { key: "slt-fiber", name: "SLT Fiber", short: "SLT Fiber", code: "SLTB", category: "internet", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
-  { key: "slt-megaline", name: "SLT MegaLine", short: "MegaLine", code: "SLTB", category: "internet", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
-  { key: "slt-citylink", name: "SLT CityLink", short: "CityLink", code: "SLTB", category: "internet", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
+  { key: "slt-fiber", name: "SLT Fiber", short: "SLT Fiber", code: "SLTB", category: "internet", brand: "sltfibre", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
+  { key: "slt-megaline", name: "SLT MegaLine", short: "MegaLine", code: "SLTB", category: "internet", brand: "smarthome", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
+  { key: "slt-citylink", name: "SLT CityLink", short: "CityLink", code: "SLTB", category: "internet", brand: "sltcitylink", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
   { key: "dialog-broadband-prepaid", name: "Dialog 4G Broadband - Prepaid", short: "Dialog 4G", plan: "Prepaid", code: "HBBP", category: "internet", brand: "dialog", input: "account", inputLabel: "Broadband number", inputHint: "Your Dialog 4G number", minAmount: 50, maxAmount: 50000, quickAmounts: BILL_AMOUNTS },
   { key: "dialog-broadband-postpaid", name: "Dialog 4G Broadband - Postpaid", short: "Dialog 4G", plan: "Postpaid", code: "HBBB", category: "internet", brand: "dialog", input: "account", inputLabel: "Broadband number", inputHint: "Your Dialog 4G number", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
   { key: "dialog-lte", name: "Dialog FixedLine LTE", short: "Dialog LTE", code: "HBB", category: "internet", brand: "dialog", input: "account", inputLabel: "Fixed line number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 200000, quickAmounts: BILL_AMOUNTS },
 
   // ---- Television ----
-  { key: "dialog-tv-prepaid", name: "Dialog TV - Prepaid", short: "Dialog TV", plan: "Prepaid", code: "DTVP", category: "tv", brand: "dialog", input: "account", inputLabel: "Dialog TV account number", inputHint: "Account number on your card", minAmount: 50, maxAmount: 50000, quickAmounts: BILL_AMOUNTS },
-  { key: "dialog-tv-postpaid", name: "Dialog TV - Postpaid", short: "Dialog TV", plan: "Postpaid", code: "DTVB", category: "tv", brand: "dialog", input: "account", inputLabel: "Dialog TV account number", inputHint: "Account number on your bill", minAmount: 50, maxAmount: 100000, quickAmounts: BILL_AMOUNTS },
-  { key: "peo-tv", name: "PEO TV", short: "PEO TV", code: "SLTB", category: "tv", brand: "slt", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 100000, quickAmounts: BILL_AMOUNTS },
+  { key: "dialog-tv-prepaid", name: "Dialog TV - Prepaid", short: "Dialog TV", plan: "Prepaid", code: "DTVP", category: "tv", brand: "dialogtv", input: "account", inputLabel: "Dialog TV account number", inputHint: "Account number on your card", minAmount: 50, maxAmount: 50000, quickAmounts: BILL_AMOUNTS },
+  { key: "dialog-tv-postpaid", name: "Dialog TV - Postpaid", short: "Dialog TV", plan: "Postpaid", code: "DTVB", category: "tv", brand: "dialogtv", input: "account", inputLabel: "Dialog TV account number", inputHint: "Account number on your bill", minAmount: 50, maxAmount: 100000, quickAmounts: BILL_AMOUNTS },
+  { key: "peo-tv", name: "PEO TV", short: "PEO TV", code: "SLTB", category: "tv", brand: "peotv", input: "account", inputLabel: "SLT phone / account number", inputHint: "e.g. 0112345678", minAmount: 50, maxAmount: 100000, quickAmounts: BILL_AMOUNTS },
 
   // ---- Wallets ----
   { key: "ezcash", name: "eZ Cash Top-up", short: "eZ Cash", code: "EZCT", category: "wallet", brand: "ezcash", ...MOBILE_IN, inputLabel: "eZ Cash mobile number", minAmount: 100, maxAmount: 50000, quickAmounts: [500, 1000, 2000, 5000] },
@@ -103,7 +126,7 @@ export const PROVIDERS: Provider[] = [
 
   // ---- Drivers ----
   { key: "pickme-driver", name: "PickMe Driver", short: "PickMe", code: "PCME", category: "driver", brand: "pickme", input: "account", inputLabel: "Driver ID / registered mobile", inputHint: "As registered with PickMe", minAmount: 100, maxAmount: 100000, quickAmounts: [500, 1000, 2000, 5000] },
-  { key: "uber-eats-driver", name: "Uber Eats Driver", short: "Uber Eats", code: "UBEA", category: "driver", brand: "uber", input: "account", inputLabel: "Driver ID / registered mobile", inputHint: "As registered with Uber Eats", minAmount: 100, maxAmount: 100000, quickAmounts: [500, 1000, 2000, 5000] },
+  { key: "uber-eats-driver", name: "Uber Eats Driver", short: "Uber Eats", code: "UBEA", category: "driver", brand: "ubereats", input: "account", inputLabel: "Driver ID / registered mobile", inputHint: "As registered with Uber Eats", minAmount: 100, maxAmount: 100000, quickAmounts: [500, 1000, 2000, 5000] },
   { key: "uber-driver", name: "Uber Taxi Driver", short: "Uber", code: "UBTX", category: "driver", brand: "uber", input: "account", inputLabel: "Driver ID / registered mobile", inputHint: "As registered with Uber", minAmount: 100, maxAmount: 100000, quickAmounts: [500, 1000, 2000, 5000] },
 ];
 
