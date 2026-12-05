@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #001749;
+  --color-navy-900: #000f30;
+  --color-navy-800: #001749;
+  --color-navy-700: #0a2763;
+  --color-navy-600: #17377e;
+  --color-lime: #87c427;
+  --color-lime-300: #b6e36a;
+  --color-lime-400: #9fd643;
+  --color-lime-500: #87c427;
+  --color-lime-600: #6fa61a;
+  --color-mist: #f3f6fb;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow-glow: 0 10px 30px -8px rgb(135 196 39 / 0.55);
+  --shadow-card: 0 1px 2px rgb(0 23 73 / 0.04), 0 12px 32px -12px rgb(0 23 73 / 0.18);
+  --animate-float: float 8s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -18px, 0) scale(1.05); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Futuristic navy backdrop with a faint grid and lime glow */
+.bg-hero {
+  background:
+    radial-gradient(60% 60% at 85% 10%, rgb(135 196 39 / 0.35) 0%, transparent 60%),
+    radial-gradient(50% 50% at 0% 100%, rgb(23 55 126 / 0.9) 0%, transparent 70%),
+    linear-gradient(160deg, #001749 0%, #000f30 100%);
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #b6e36a, #87c427 60%, #6fa61a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Hide number spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Space at the bottom on phones so content isn't hidden behind the tab bar */
+.pb-tabbar {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pb-tabbar { padding-bottom: 0; }
+}
+
+.prose-legal h2 { font-weight: 700; font-size: 1.125rem; margin-top: 2rem; margin-bottom: 0.5rem; color: var(--color-navy); }
+.prose-legal h3 { font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+.prose-legal p { margin: 0.5rem 0; line-height: 1.7; color: rgb(0 23 73 / 0.8); }
+.prose-legal ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; color: rgb(0 23 73 / 0.8); }
+.prose-legal li { margin: 0.25rem 0; line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
