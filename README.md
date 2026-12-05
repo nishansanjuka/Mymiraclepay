@@ -32,9 +32,11 @@ Sign in with `ADMIN_PASSWORD`. You can see and search orders and see 30-day tota
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in your keys
+npm run setup   # creates .env.local with test settings and prints your admin password
 npm run dev
 ```
+
+Then open http://localhost:3000. To test card payments, put your Payments.lk sandbox key in `.env.local`.
 
 Production:
 
