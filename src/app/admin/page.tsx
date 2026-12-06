@@ -8,12 +8,13 @@ import { login, logout, markCompleted, refundOrder, retryOrder } from "./actions
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
-const STATUSES = ["", "pending", "paid", "processing", "completed", "submitted", "failed", "review", "canceled", "refunded"];
+const STATUSES = ["", "pending", "paid", "processing", "completed", "submitted", "failed", "review", "canceled", "expired", "refunded"];
 const BADGE: Record<string, string> = {
   completed: "bg-lime/25 text-lime-600",
   submitted: "bg-lime/15 text-lime-600",
   pending: "bg-navy/5 text-navy/60",
   canceled: "bg-navy/5 text-navy/40",
+  expired: "bg-navy/5 text-navy/40",
   paid: "bg-sky-100 text-sky-700",
   processing: "bg-sky-100 text-sky-700",
   failed: "bg-red-100 text-red-600",
@@ -27,8 +28,8 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
   const sp = await searchParams;
   if (!(await isAdmin())) return <Login error={sp.error} />;
 
-  const orders = listOrders({ status: sp.status || undefined, q: sp.q?.trim() || undefined });
-  const stats = orderStats();
+  const orders = await listOrders({ status: sp.status || undefined, q: sp.q?.trim() || undefined });
+  const stats = await orderStats();
   const stat = (s: string) => stats.find((x) => x.status === s);
   const attention = (stat("failed")?.count ?? 0) + (stat("review")?.count ?? 0);
 
@@ -67,9 +68,11 @@ export default async function AdminPage({ searchParams }: { searchParams: SP }) 
 }
 
 function OrderRow({ o }: { o: Order }) {
-  const canRetry = ["paid", "failed", "review"].includes(o.status);
-  const canComplete = ["review", "submitted", "failed"].includes(o.status);
-  const canRefund = ["failed", "review"].includes(o.status) && o.payment_id;
+  // A partner deposit is never sent to ZReload, and refunding one here would not take back the partner's credit.
+  const reload = o.kind === "reload";
+  const canRetry = reload && ["paid", "failed", "review"].includes(o.status);
+  const canComplete = reload && ["review", "submitted", "failed"].includes(o.status);
+  const canRefund = reload && ["failed", "review"].includes(o.status) && o.payment_id;
   return (
     <details className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-navy/5">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1">
@@ -83,8 +86,10 @@ function OrderRow({ o }: { o: Order }) {
       <dl className="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
         <Field k="Provider code" v={o.provider_code} />
         <Field k="Amount / fee" v={`${lkr(o.amount_cents)} / ${lkr(o.fee_cents)}`} />
-        <Field k="Customer mobile" v={o.customer_mobile} />
+        <Field k="Customer mobile" v={o.customer_mobile ?? "—"} />
         <Field k="Customer" v={[o.customer_name, o.customer_email].filter(Boolean).join(" · ") || "—"} />
+        {o.partner && <Field k="Partner order" v={`${o.partner} ${o.partner_ref ?? ""}`} />}
+        {o.partner && <Field k="Partner notified" v={o.partner_notified_at ? formatDate(o.partner_notified_at) : "Not yet (it polls too)"} />}
         <Field k="Checkout / payment" v={`${o.checkout_id ?? "—"} / ${o.payment_id ?? "—"}`} />
         <Field k="ZReload ref" v={o.zreload_ref ?? "—"} />
         <Field k="ZReload result" v={o.zreload_code ? `${o.zreload_code} ${o.zreload_message ?? ""}` : (o.zreload_message ?? "—")} />
@@ -114,7 +119,7 @@ function OrderRow({ o }: { o: Order }) {
             <button className="rounded-xl bg-red-500 px-4 py-2 text-sm font-bold text-white">Refund customer</button>
           </form>
         )}
-        <Link href={`/order/${o.id}`} className="rounded-xl bg-navy/5 px-4 py-2 text-sm font-bold">Customer view</Link>
+        {reload && <Link href={`/order/${o.id}`} className="rounded-xl bg-navy/5 px-4 py-2 text-sm font-bold">Customer view</Link>}
       </div>
       {o.status === "review" && (
         <p className="mt-3 text-xs text-amber-700">

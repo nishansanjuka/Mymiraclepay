@@ -25,7 +25,13 @@ ZRELOAD_API_KEY=test
 ZRELOAD_MOCK=true
 
 SERVICE_FEE_LKR=0
-DATABASE_PATH=./data/mymiraclepay.db
+# Your local PostgreSQL. Create the database first (createdb mymiraclepay), put your password here,
+# then run: pnpm db:migrate
+DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/mymiraclepay
+
+# etabets connector. Use the same secret in etabets' MMP_API_SECRET.
+ETABETS_API_SECRET=${crypto.randomBytes(32).toString("hex")}
+ETABETS_NOTIFY_URL=http://localhost:5000/mmp/notify
 
 ADMIN_PASSWORD=${adminPassword}
 SESSION_SECRET=${crypto.randomBytes(32).toString("hex")}
@@ -33,5 +39,5 @@ SESSION_SECRET=${crypto.randomBytes(32).toString("hex")}
 fs.writeFileSync(file, content);
 console.log("\n✔ Settings created (.env.local)");
 console.log("  Admin password: " + adminPassword);
-console.log("\nNow run:  npm run dev");
+console.log("\nNext: put your Postgres password in DATABASE_URL in .env.local, then run:  pnpm db:migrate  and  pnpm dev");
 console.log("Then open http://localhost:3000 in your browser.\n");

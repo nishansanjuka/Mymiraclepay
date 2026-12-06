@@ -38,21 +38,21 @@ export async function retryOrder(formData: FormData) {
 export async function markCompleted(formData: FormData) {
   await guard();
   const id = String(formData.get("id"));
-  const o = getOrder(id);
-  if (o && ["review", "submitted", "failed"].includes(o.status)) setStatus(id, "completed", "Marked completed by admin");
+  const o = await getOrder(id);
+  if (o?.kind === "reload" && ["review", "submitted", "failed"].includes(o.status)) await setStatus(id, "completed", "Marked completed by admin");
   revalidatePath("/admin");
 }
 
 export async function refundOrder(formData: FormData) {
   await guard();
   const id = String(formData.get("id"));
-  const o = getOrder(id);
-  if (!o?.payment_id || !["failed", "review"].includes(o.status)) return;
+  const o = await getOrder(id);
+  if (o?.kind !== "reload" || !o.payment_id || !["failed", "review"].includes(o.status)) return;
   try {
     await lk().refunds.create({ paymentId: o.payment_id, reason: "Reload could not be completed" }, { idempotencyKey: `refund-${o.id}` });
-    setStatus(id, "refunded", "Refunded by admin");
+    await setStatus(id, "refunded", "Refunded by admin");
   } catch (e) {
-    setStatus(id, o.status, `Refund failed: ${(e as Error).message}`);
+    await setStatus(id, o.status, `Refund failed: ${(e as Error).message}`);
   }
   revalidatePath("/admin");
 }

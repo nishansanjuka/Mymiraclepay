@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Track a payment" };
 async function find(formData: FormData) {
   "use server";
   const id = String(formData.get("id") ?? "").trim().toUpperCase().replace(/[\s-]/g, "");
-  if (/^MMP[2-9A-Z]{10}$/.test(id) && getOrder(id)) redirect(`/order/${id}`);
+  if (/^MMP[2-9A-Z]{10}$/.test(id) && (await getOrder(id))?.kind === "reload") redirect(`/order/${id}`);
   redirect(`/track?notfound=1&id=${encodeURIComponent(id)}`);
 }
 

@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("Enter a valid email address", "email");
 
   const feeCents = Math.round(env.serviceFeeLkr * 100);
-  const order = createOrder({
+  const order = await createOrder({
     provider_key: provider.key,
     provider_code: provider.code,
     provider_name: provider.name,
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
       },
       { idempotencyKey: `order-${order.id}` },
     );
-    setCheckout(order.id, checkout.id);
+    await setCheckout(order.id, checkout.id, checkout.url);
     return NextResponse.json({ orderId: order.id, url: checkout.url });
   } catch (e) {
     console.error("[checkout] create failed", e);

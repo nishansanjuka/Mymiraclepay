@@ -38,8 +38,26 @@ export const env = {
     const n = Number(process.env.SERVICE_FEE_LKR || "0");
     return Number.isFinite(n) && n >= 0 ? n : 0;
   },
-  get databasePath() {
-    return process.env.DATABASE_PATH || "./data/mymiraclepay.db";
+  /** PostgreSQL connection string, e.g. postgres://mmp:secret@localhost:5432/mymiraclepay */
+  get databaseUrl() {
+    return required("DATABASE_URL");
+  },
+  /** Shared secret etabets signs its requests with, and we sign our notifications with. Empty = connector off. */
+  get etabetsApiSecret() {
+    return process.env.ETABETS_API_SECRET || "";
+  },
+  /** Where we tell etabets that a deposit changed, e.g. https://api.etabets.com/mmp/notify. Empty = etabets polls only. */
+  get etabetsNotifyUrl() {
+    return process.env.ETABETS_NOTIFY_URL || "";
+  },
+  /** Deposit limits for etabets, in whole LKR. */
+  get etabetsMinLkr() {
+    const n = Number(process.env.ETABETS_MIN_LKR || "100");
+    return Number.isInteger(n) && n > 0 ? n : 100;
+  },
+  get etabetsMaxLkr() {
+    const n = Number(process.env.ETABETS_MAX_LKR || "500000");
+    return Number.isInteger(n) && n > 0 ? n : 500000;
   },
   get adminPassword() {
     return process.env.ADMIN_PASSWORD || "";

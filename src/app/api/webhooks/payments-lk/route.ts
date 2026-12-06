@@ -1,7 +1,6 @@
 import { constructEvent, WEBHOOK_SIGNATURE_HEADER } from "@payments-lk/node";
 import { env } from "@/lib/server/env";
-import { handleSucceededPayment } from "@/lib/server/fulfil";
-import { getOrder, markCanceled } from "@/lib/server/orders";
+import { handleFailedPayment, handleSucceededPayment } from "@/lib/server/fulfil";
 
 export async function POST(req: Request) {
   // Verify against the raw body, exactly as received.
@@ -17,8 +16,7 @@ export async function POST(req: Request) {
     if (event.type === "payment.succeeded") {
       await handleSucceededPayment(event.data);
     } else if (event.type === "payment.failed") {
-      const ref = event.data.reference;
-      if (ref && getOrder(ref)) markCanceled(ref);
+      await handleFailedPayment(event.data);
     }
   } catch (e) {
     console.error("[webhook] handling failed", e);
