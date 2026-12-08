@@ -38,7 +38,7 @@ ssm_run() { # script title [timeout]
   params=$(tmpfile)
   # Built with python so no quoting in the script can break the JSON.
   printf '%s' "$script" > "$params.sh"
-  "$PY" - "$params.sh" "$params" "$timeout" <<'PY'
+  "$PY" - "$(winpath "$params.sh")" "$(winpath "$params")" "$timeout" <<'PY'
 import json, sys
 script = open(sys.argv[1], encoding="utf-8").read()
 json.dump({"commands": [script], "executionTimeout": [sys.argv[3]]}, open(sys.argv[2], "w"))
@@ -91,14 +91,14 @@ do_setup() {
     put_param /mmp-dev/box/POSTGRES_PASSWORD "$(random_secret 24)"; ok "postgres password (generated)"
   fi
 
-  if aws s3api head-bucket --bucket "$BACKUP_BUCKET" 2>/dev/null; then skip "bucket $BACKUP_BUCKET"; else
+  if aws s3api head-bucket --bucket "$BACKUP_BUCKET" >/dev/null 2>&1; then skip "bucket $BACKUP_BUCKET"; else
     aws s3api create-bucket --bucket "$BACKUP_BUCKET" \
       --create-bucket-configuration "LocationConstraint=$AWS_REGION" >/dev/null
     aws s3api put-public-access-block --bucket "$BACKUP_BUCKET" --public-access-block-configuration \
       BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
     local lc; lc=$(tmpfile)
     echo '{"Rules":[{"ID":"expire-30d","Status":"Enabled","Filter":{"Prefix":"mmp-dev/"},"Expiration":{"Days":30}}]}' > "$lc"
-    aws s3api put-bucket-lifecycle-configuration --bucket "$BACKUP_BUCKET" --lifecycle-configuration "file://$(winpath "$lc")"
+    aws s3api put-bucket-lifecycle-configuration --bucket "$BACKUP_BUCKET" --lifecycle-configuration "file://$(winpath "$lc")" >/dev/null
     ok "bucket $BACKUP_BUCKET (private, 30-day expiry)"
   fi
   put_param /mmp-dev/box/BACKUP_BUCKET "$BACKUP_BUCKET"

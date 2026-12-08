@@ -124,7 +124,7 @@ GRANT ALL ON DATABASE ${PROD_DB_NAME} TO ${PROD_DB_USER};
 SQL
 echo dbinit-ok
 SH
-  "$PY" - "$DBINIT_SH" "$DBINIT" <<PY
+  "$PY" - "$(winpath "$DBINIT_SH")" "$(winpath "$DBINIT")" <<PY
 import json, sys
 script = open(sys.argv[1], encoding="utf-8").read()
 ssm = "arn:aws:ssm:${AWS_REGION}:${ACCOUNT_ID}:parameter"
