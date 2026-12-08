@@ -42,13 +42,18 @@ else
 fi
 
 # ── CI deploy role ───────────────────────────────────────────────────────────
+# Newer repos sign tokens with an immutable subject ("repo:owner@id/name@id:...")
+# instead of "repo:owner/name:...". Trust both; GitHub says which via this API.
+SUBS="\"repo:${GITHUB_REPO}:*\""
+SUB_PREFIX=$(gh api "repos/${GITHUB_REPO}/actions/oidc/customization/sub" --jq .sub_claim_prefix 2>/dev/null || true)
+[ -n "$SUB_PREFIX" ] && [ "$SUB_PREFIX" != "repo:${GITHUB_REPO}" ] && SUBS="$SUBS,\"${SUB_PREFIX}:*\""
 TRUST=$(tmpfile)
 cat > "$TRUST" <<JSON
 {"Version":"2012-10-17","Statement":[{"Effect":"Allow",
  "Principal":{"Federated":"$OIDC_ARN"},
  "Action":"sts:AssumeRoleWithWebIdentity",
  "Condition":{"StringEquals":{"token.actions.githubusercontent.com:aud":"sts.amazonaws.com"},
-              "StringLike":{"token.actions.githubusercontent.com:sub":"repo:${GITHUB_REPO}:*"}}}]}
+              "StringLike":{"token.actions.githubusercontent.com:sub":[${SUBS}]}}}]}
 JSON
 if aws iam get-role --role-name "$CI_ROLE" >/dev/null 2>&1; then
   aws iam update-assume-role-policy --role-name "$CI_ROLE" --policy-document "file://$(winpath "$TRUST")"
