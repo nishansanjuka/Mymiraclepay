@@ -30,7 +30,7 @@ export function partner(id: string): Partner | undefined {
   if (id === "etabets" && env.etabetsApiSecret) {
     return {
       id,
-      name: "Etabets",
+      name: "Mymiraclepay",
       secret: env.etabetsApiSecret,
       notifyUrl: env.etabetsNotifyUrl,
       minLkr: env.etabetsMinLkr,
