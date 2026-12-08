@@ -176,7 +176,7 @@ async function openCheckout(
         ...(payer.email
           ? {
               customer: {
-                name: payer.name || `${p.name} player`,
+                name: payer.name || `${p.name} customer`,
                 email: payer.email,
                 ...(payer.mobile ? { phone: payer.mobile } : {}),
               },
