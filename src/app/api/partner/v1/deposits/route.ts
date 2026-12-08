@@ -103,7 +103,7 @@ async function openCheckout(order: Order, p: Partner, payer: { name: string; ema
     const checkout = await lk().checkouts.create(
       {
         amountCents: order.total_cents,
-        description: `${p.name} wallet top-up ${order.partner_ref}`.slice(0, 200),
+        description: `Wallet top-up for ${p.name}, ref ${order.partner_ref}`.slice(0, 200),
         reference: order.id,
         successUrl: back,
         cancelUrl: back,
