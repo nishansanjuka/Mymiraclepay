@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/server/env";
-import { createOrder, getPartnerOrder, setCheckout, type Order } from "@/lib/server/orders";
-import { partnerDeposit, verifyPartnerRequest, type Partner } from "@/lib/server/partners";
+import {
+  createOrder,
+  getPartnerOrder,
+  setCheckout,
+  type Order,
+} from "@/lib/server/orders";
+import {
+  partnerDeposit,
+  verifyPartnerRequest,
+  type Partner,
+} from "@/lib/server/partners";
 import { lk } from "@/lib/server/paymentslk";
 import { normalizeMobile, isValidMobile } from "@/lib/providers";
 
@@ -22,7 +31,8 @@ type Body = {
   payer?: { name?: unknown; email?: unknown; mobile?: unknown } | null;
 };
 
-const fail = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status });
+const fail = (status: number, code: string, message: string) =>
+  NextResponse.json({ error: { code, message } }, { status });
 const REF = /^[A-Za-z0-9_-]{4,64}$/;
 
 export async function POST(req: Request) {
@@ -41,29 +51,70 @@ export async function POST(req: Request) {
   const playerId = String(body.playerId ?? "");
   const amount = Number(body.amount);
   const amountCents = Math.round(amount * 100);
-  if (!REF.test(orderNo)) return fail(400, "INVALID_ORDER_NO", "orderNo must be 4-64 letters, digits, _ or -");
-  if (!REF.test(playerId)) return fail(400, "INVALID_PLAYER_ID", "playerId must be 4-64 letters, digits, _ or -");
-  if (body.currency !== "LKR") return fail(400, "UNSUPPORTED_CURRENCY", "Only LKR is supported");
-  if (!Number.isFinite(amount) || Math.abs(amount * 100 - amountCents) > 1e-6 || amount < p.minLkr || amount > p.maxLkr) {
-    return fail(400, "INVALID_AMOUNT", `amount must be LKR with at most 2 decimals, between ${p.minLkr} and ${p.maxLkr}`);
+  if (!REF.test(orderNo))
+    return fail(
+      400,
+      "INVALID_ORDER_NO",
+      "orderNo must be 4-64 letters, digits, _ or -",
+    );
+  if (!REF.test(playerId))
+    return fail(
+      400,
+      "INVALID_PLAYER_ID",
+      "playerId must be 4-64 letters, digits, _ or -",
+    );
+  if (body.currency !== "LKR")
+    return fail(400, "UNSUPPORTED_CURRENCY", "Only LKR is supported");
+  if (
+    !Number.isFinite(amount) ||
+    Math.abs(amount * 100 - amountCents) > 1e-6 ||
+    amount < p.minLkr ||
+    amount > p.maxLkr
+  ) {
+    return fail(
+      400,
+      "INVALID_AMOUNT",
+      `amount must be LKR with at most 2 decimals, between ${p.minLkr} and ${p.maxLkr}`,
+    );
   }
   let returnUrl: URL;
   try {
     returnUrl = new URL(String(body.returnUrl ?? ""));
-    if (returnUrl.protocol !== "https:" && returnUrl.hostname !== "localhost") throw new Error();
+    if (returnUrl.protocol !== "https:" && returnUrl.hostname !== "localhost")
+      throw new Error();
   } catch {
-    return fail(400, "INVALID_RETURN_URL", "returnUrl must be an https address");
+    return fail(
+      400,
+      "INVALID_RETURN_URL",
+      "returnUrl must be an https address",
+    );
   }
 
-  const name = typeof body.payer?.name === "string" ? body.payer.name.trim().slice(0, 80) : "";
-  const emailIn = typeof body.payer?.email === "string" ? body.payer.email.trim().slice(0, 120) : "";
+  const name =
+    typeof body.payer?.name === "string"
+      ? body.payer.name.trim().slice(0, 80)
+      : "";
+  const emailIn =
+    typeof body.payer?.email === "string"
+      ? body.payer.email.trim().slice(0, 120)
+      : "";
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailIn) ? emailIn : "";
-  const mobileIn = typeof body.payer?.mobile === "string" ? normalizeMobile(body.payer.mobile) : "";
+  const mobileIn =
+    typeof body.payer?.mobile === "string"
+      ? normalizeMobile(body.payer.mobile)
+      : "";
   const mobile = isValidMobile(mobileIn) ? mobileIn : "";
 
   let order = await getPartnerOrder(p.id, orderNo);
-  if (order && (order.account_number !== playerId || order.amount_cents !== amountCents)) {
-    return fail(409, "ORDER_NO_REUSED", "This orderNo already exists with a different player or amount");
+  if (
+    order &&
+    (order.account_number !== playerId || order.amount_cents !== amountCents)
+  ) {
+    return fail(
+      409,
+      "ORDER_NO_REUSED",
+      "This orderNo already exists with a different player or amount",
+    );
   }
   if (!order) {
     try {
@@ -91,23 +142,46 @@ export async function POST(req: Request) {
 
   if (!order.checkout_url) {
     const opened = await openCheckout(order, p, { name, email, mobile });
-    if (!opened) return fail(502, "CHECKOUT_UNAVAILABLE", "Couldn't open the card page. Try again.");
+    if (!opened)
+      return fail(
+        502,
+        "CHECKOUT_UNAVAILABLE",
+        "Couldn't open the card page. Try again.",
+      );
     order = opened;
   }
-  return NextResponse.json(partnerDeposit(order), { status: 201, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(partnerDeposit(order), {
+    status: 201,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
-async function openCheckout(order: Order, p: Partner, payer: { name: string; email: string; mobile: string }) {
+async function openCheckout(
+  order: Order,
+  p: Partner,
+  payer: { name: string; email: string; mobile: string },
+) {
   try {
     const back = `${env.siteUrl}/p/return/${order.id}`;
     const checkout = await lk().checkouts.create(
       {
         amountCents: order.total_cents,
-        description: `Wallet top-up for ${p.name}, ref ${order.partner_ref}`.slice(0, 200),
+        description: `Reload - ${p.name}, ref ${order.partner_ref}`.slice(
+          0,
+          200,
+        ),
         reference: order.id,
         successUrl: back,
         cancelUrl: back,
-        ...(payer.email ? { customer: { name: payer.name || `${p.name} player`, email: payer.email, ...(payer.mobile ? { phone: payer.mobile } : {}) } } : {}),
+        ...(payer.email
+          ? {
+              customer: {
+                name: payer.name || `${p.name} player`,
+                email: payer.email,
+                ...(payer.mobile ? { phone: payer.mobile } : {}),
+              },
+            }
+          : {}),
       },
       { idempotencyKey: `order-${order.id}` },
     );
