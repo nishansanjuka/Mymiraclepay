@@ -29,7 +29,7 @@ mkdir -p "$STATE_DIR"
 
 # ── names ────────────────────────────────────────────────────────────────────
 APP=mmp
-GITHUB_REPO="${GITHUB_REPO:-shamash-x/Mymiraclepay}"
+GITHUB_REPO="${GITHUB_REPO:-nishansanjuka/Mymiraclepay}"
 ECR_REPO=mymiraclepay
 CI_ROLE=mmp-github-deploy
 

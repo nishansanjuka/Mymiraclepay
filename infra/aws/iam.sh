@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # Shared by dev and prod: the ECR repository and the GitHub Actions deploy role
-# for shamash-x/Mymiraclepay. Idempotent.
+# for the Mymiraclepay GitHub repo (GITHUB_REPO in config.sh). Idempotent.
 #
 #   ./iam.sh
 #

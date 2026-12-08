@@ -30,8 +30,8 @@ ALB_DNS=$(aws elbv2 describe-load-balancers --names "$ETB_PROD_ALB" --query 'Loa
 ALB_SGS=$(aws elbv2 describe-load-balancers --names "$ETB_PROD_ALB" --query 'LoadBalancers[0].SecurityGroups' --output text)
 LISTENER=$(aws elbv2 describe-listeners --load-balancer-arn "$ALB_ARN" --query 'Listeners[?Port==`443`].ListenerArn | [0]' --output text)
 none "$LISTENER" && die "${ETB_PROD_ALB} has no HTTPS listener"
-DB_HOST=$(aws rds describe-db-instances --db-instance-identifier "$ETB_PROD_DB" --query 'DBInstances[0].Endpoint.Address' --output text)
-DB_SGS=$(aws rds describe-db-instances --db-instance-identifier "$ETB_PROD_DB" --query 'DBInstances[0].VpcSecurityGroups[].VpcSecurityGroupId' --output text)
+DB_HOST=${DB_HOST:-$(aws rds describe-db-instances --db-instance-identifier "$ETB_PROD_DB" --query 'DBInstances[0].Endpoint.Address' --output text)}
+DB_SGS=${DB_SGS:-$(aws rds describe-db-instances --db-instance-identifier "$ETB_PROD_DB" --query 'DBInstances[0].VpcSecurityGroups[].VpcSecurityGroupId' --output text)}
 NAT_IP=$(aws ec2 describe-nat-gateways --filter "Name=vpc-id,Values=$VPC_ID" "Name=state,Values=available" \
   --query 'NatGateways[0].NatGatewayAddresses[0].PublicIp' --output text)
 ok "vpc $VPC_ID, subnets $SUBNETS"
