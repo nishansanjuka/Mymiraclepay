@@ -69,6 +69,7 @@ See `.env.example`. The main ones:
 - `PAYMENTS_LK_SECRET_KEY`, `PAYMENTS_LK_WEBHOOK_SECRET`: from the Payments.lk dashboard → Developers. Add a webhook endpoint at `https://YOUR_DOMAIN/api/webhooks/payments-lk`.
 - `ZRELOAD_USERNAME`, `ZRELOAD_API_KEY`: your ZReload credentials. **Keep them only in the server's env file, never in git.**
 - `ZRELOAD_MOCK=true`: skips ZReload and treats every reload as successful. Use it only for local testing.
+- Real reloads are only ever sent with a live Payments.lk key (`sk_live_...`). With a test key, ZReload is simulated even when `ZRELOAD_MOCK=false`, because sandbox payments take no money.
 - `SERVICE_FEE_LKR`: a flat fee added to each payment. It is shown to the customer before they pay.
 - `ADMIN_PASSWORD` (10+ characters), `SESSION_SECRET` (random, e.g. `openssl rand -hex 32`).
 - `DATABASE_URL`: PostgreSQL connection string.

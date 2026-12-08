@@ -74,6 +74,7 @@ const { GET: partnerReturn } = await import("../src/app/partner/return/[id]/rout
 const { GET: customerOrder } = await import("../src/app/api/orders/[id]/route");
 const { handleSucceededPayment, handleFailedPayment } = await import("../src/lib/server/fulfil");
 const { getOrder, createOrder } = await import("../src/lib/server/orders");
+const { sendRecharge } = await import("../src/lib/server/zreload");
 
 const BASE = "https://mmp.test";
 function signed(method: string, path: string, body = "", opts: { secret?: string; ts?: number; partner?: string } = {}) {
@@ -249,6 +250,27 @@ await test("normal reloads still go through ZReload (mock)", async () => {
   assert.equal(done.status, "completed");
   assert.equal(done.zreload_ref, r.id);
   assert.equal(done.zreload_code, 101);
+});
+
+await test("a Payments.lk test key never sends a real reload, even with ZRELOAD_MOCK=false", async () => {
+  const realFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = (async () => {
+    called = true;
+    throw new Error("ZReload must not be called");
+  }) as typeof fetch;
+  process.env.ZRELOAD_MOCK = "false";
+  process.env.ZRELOAD_USERNAME = "u";
+  process.env.ZRELOAD_API_KEY = "k";
+  try {
+    const r = await sendRecharge({ number: "0771234567", providerCode: "DLG", amount: 100, merchantRef: "MMP-SANDBOX", refMobileNumber: "0771234567" });
+    assert.equal(r.outcome, "success");
+    assert.match(r.message, /sandbox/);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.ZRELOAD_MOCK = "true";
+  }
 });
 
 notifyServer.close();

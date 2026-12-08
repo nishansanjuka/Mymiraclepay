@@ -29,6 +29,13 @@ export const env = {
   get zreloadUrl() {
     return process.env.ZRELOAD_URL || "https://app.zreload.com/post/send-recharge/";
   },
+  /**
+   * Whether card payments are real: only a live Payments.lk key (sk_live_...) takes
+   * real money. With a test key, ZReload is never called, whatever ZRELOAD_MOCK says.
+   */
+  get paymentsLkLive() {
+    return (process.env.PAYMENTS_LK_SECRET_KEY || "").startsWith("sk_live_");
+  },
   /** When "true", ZReload is not called and every reload is treated as a success. For local testing only. */
   get zreloadMock() {
     return process.env.ZRELOAD_MOCK === "true";

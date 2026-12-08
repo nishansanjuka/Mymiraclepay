@@ -93,6 +93,14 @@ export async function sendRecharge(req: RechargeRequest): Promise<ZreloadResult>
     return { outcome: "success", code: 101, message: "PAYMENT SUCCESS (mock)", raw };
   }
 
+  // Sandbox card payments take no money, and their test card numbers are public.
+  // Sending a real reload for one would give airtime away, so with a test key the
+  // reload is only simulated. Real reloads start when the key is switched to sk_live_.
+  if (!env.paymentsLkLive) {
+    const raw = JSON.stringify({ status: 101, message: "SANDBOX: NOT SENT", merchant_ref: req.merchantRef });
+    return { outcome: "success", code: 101, message: "PAYMENT SUCCESS (sandbox, reload not sent: Payments.lk test key)", raw };
+  }
+
   const body = JSON.stringify({
     user_name: env.zreloadUsername,
     api_key: env.zreloadApiKey,
