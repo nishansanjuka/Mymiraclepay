@@ -47,10 +47,12 @@ await migrate(testDb, { migrationsFolder: "./drizzle" });
 type FakeCheckout = { id: string; url: string; status: string; amountCents: number; reference: string; paid: boolean };
 const checkouts = new Map<string, FakeCheckout>();
 let created = 0;
+let lastSuccessUrl = "";
 (globalThis as Record<string, unknown>).__mmpLk = {
   checkouts: {
-    async create(p: { amountCents: number; reference: string }) {
+    async create(p: { amountCents: number; reference: string; successUrl?: string }) {
       created++;
+      lastSuccessUrl = p.successUrl ?? "";
       const c = { id: "co_" + crypto.randomBytes(4).toString("hex"), url: "", status: "open", amountCents: p.amountCents, reference: p.reference, paid: false };
       c.url = `https://pay.test/${c.id}`;
       checkouts.set(c.id, c);
@@ -68,9 +70,10 @@ let created = 0;
   },
 };
 
-const { POST: openDeposit } = await import("../src/app/api/partner/v1/deposits/route");
-const { GET: readDeposit } = await import("../src/app/api/partner/v1/deposits/[orderNo]/route");
-const { GET: partnerReturn } = await import("../src/app/partner/return/[id]/route");
+const { POST: openDeposit } = await import("../src/app/api/p/v1/deposits/route");
+const { GET: readDeposit } = await import("../src/app/api/p/v1/deposits/[orderNo]/route");
+const { GET: partnerReturn } = await import("../src/app/p/return/[id]/route");
+const { POST: openDepositOldPath } = await import("../src/app/api/partner/v1/deposits/route");
 const { GET: customerOrder } = await import("../src/app/api/orders/[id]/route");
 const { handleSucceededPayment, handleFailedPayment } = await import("../src/lib/server/fulfil");
 const { getOrder, createOrder } = await import("../src/lib/server/orders");
@@ -86,9 +89,9 @@ function signed(method: string, path: string, body = "", opts: { secret?: string
     ...(method === "GET" ? {} : { body }),
   });
 }
-const open = (b: object, o?: Parameters<typeof signed>[3]) => openDeposit(signed("POST", "/api/partner/v1/deposits", JSON.stringify(b), o));
+const open = (b: object, o?: Parameters<typeof signed>[3]) => openDeposit(signed("POST", "/api/p/v1/deposits", JSON.stringify(b), o));
 const read = (orderNo: string) =>
-  readDeposit(signed("GET", `/api/partner/v1/deposits/${orderNo}`), { params: Promise.resolve({ orderNo }) });
+  readDeposit(signed("GET", `/api/p/v1/deposits/${orderNo}`), { params: Promise.resolve({ orderNo }) });
 const deposit = { orderNo: "ETB-1001", playerId: "user_abc123", amount: 2500, currency: "LKR", returnUrl: "https://app.etabets.com/mmp/return" };
 const waitFor = async (f: () => boolean) => {
   for (let i = 0; i < 50 && !f(); i++) await new Promise((r) => setTimeout(r, 20));
@@ -223,7 +226,7 @@ await test("an expired checkout is FAILED and final", async () => {
 });
 
 await test("the return page sends the player back to etabets with orderNo and status", async () => {
-  const res = await partnerReturn(new Request(`${BASE}/partner/return/${id}?checkout=co_fake`), { params: Promise.resolve({ id }) });
+  const res = await partnerReturn(new Request(`${BASE}/p/return/${id}?checkout=co_fake`), { params: Promise.resolve({ id }) });
   assert.equal(res.status, 303);
   const to = new URL(res.headers.get("location")!);
   assert.equal(to.origin + to.pathname, "https://app.etabets.com/mmp/return");
@@ -271,6 +274,17 @@ await test("a Payments.lk test key never sends a real reload, even with ZRELOAD_
     globalThis.fetch = realFetch;
     process.env.ZRELOAD_MOCK = "true";
   }
+});
+
+await test("checkout sends the player back through /p/return", async () => {
+  const r = await open({ ...deposit, orderNo: "ETB-PATH-1" });
+  assert.equal(r.status, 201);
+  assert.match(lastSuccessUrl, /^https:\/\/mmp\.test\/p\/return\/MMP[2-9A-HJ-NP-Z]{10}$/);
+});
+
+await test("the old /api/partner/v1 path still works while etabets moves over", async () => {
+  const body = JSON.stringify({ ...deposit, orderNo: "ETB-OLD-PATH" });
+  assert.equal((await openDepositOldPath(signed("POST", "/api/partner/v1/deposits", body))).status, 201);
 });
 
 notifyServer.close();

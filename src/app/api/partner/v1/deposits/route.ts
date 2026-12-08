@@ -99,7 +99,7 @@ export async function POST(req: Request) {
 
 async function openCheckout(order: Order, p: Partner, payer: { name: string; email: string; mobile: string }) {
   try {
-    const back = `${env.siteUrl}/partner/return/${order.id}`;
+    const back = `${env.siteUrl}/p/return/${order.id}`;
     const checkout = await lk().checkouts.create(
       {
         amountCents: order.total_cents,
