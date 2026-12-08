@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local database
 /data
+
+# AWS script state and temp files
+/infra/aws/.state

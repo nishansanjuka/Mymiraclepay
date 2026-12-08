@@ -1,0 +1,58 @@
+# My Miracle Pay dev, on the shared etabets dev box (/opt/mmp). Its own project,
+# own postgres and own settings; nothing here touches etabets' containers.
+#
+# Public traffic arrives through etabets' Caddy (the only thing on ports 80/443):
+# both stacks join the external `box-edge` network, and Caddy routes
+# dev.mymiraclepay.com to the alias `mmp-web` using /opt/box-sites/mmp.caddy.
+#
+# ${...} values come from /opt/mmp/.env, which box.sh writes. App settings come
+# from env/web.env, synced from SSM /mmp-dev/app/*.
+name: mmp-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mmp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mymiraclepay
+    # Small: the box has 2 GB shared with etabets.
+    command: >
+      postgres -c shared_buffers=32MB -c effective_cache_size=96MB
+      -c work_mem=2MB -c maintenance_work_mem=16MB -c max_connections=20
+    # Loopback only, on a port etabets' postgres (5432) does not use.
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mmp -d mymiraclepay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: { driver: awslogs, options: { awslogs-region: "${AWS_REGION}", awslogs-group: /dev-box/mmp-dev, awslogs-stream: postgres, mode: non-blocking } }
+
+  web:
+    image: ${WEB_IMAGE:-unset/mymiraclepay}
+    restart: unless-stopped
+    init: true
+    env_file: [env/web.env]
+    environment:
+      DATABASE_URL: postgresql://mmp:${POSTGRES_PASSWORD}@postgres:5432/mymiraclepay
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks:
+      default: {}
+      box-edge:
+        aliases: [mmp-web]
+    logging: { driver: awslogs, options: { awslogs-region: "${AWS_REGION}", awslogs-group: /dev-box/mmp-dev, awslogs-stream: web, mode: non-blocking } }
+
+networks:
+  box-edge:
+    external: true
+
+volumes:
+  pgdata:

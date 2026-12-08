@@ -1,0 +1,54 @@
+name: Deploy Dev
+
+# Builds the image and deploys it to etabets' shared dev box (dev.mymiraclepay.com).
+# One-time setup: infra/aws/iam.sh and infra/aws/dev-box.sh setup — see infra/README.md.
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to the dev box
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        run: |
+          REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+          echo "registry=$REGISTRY" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/mymiraclepay:dev-${{ github.sha }}
+          cache-from: type=gha,scope=mmp
+          cache-to: type=gha,mode=max,scope=mmp
+
+      - name: Deploy to the dev box
+        run: |
+          # Rebuilt here: step outputs that contain the account id arrive redacted.
+          REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          bash infra/aws/dev-box.sh deploy "$REGISTRY/mymiraclepay:dev-${{ github.sha }}"

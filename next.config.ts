@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["better-sqlite3"],
+  // Self-contained server for the Docker image (.next/standalone/server.js).
+  output: "standalone",
+  serverExternalPackages: ["pg"],
   poweredByHeader: false,
   turbopack: {
     rules: {

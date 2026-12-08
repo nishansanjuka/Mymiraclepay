@@ -1,0 +1,7 @@
+# Copied by box.sh to /opt/box-sites/mmp.caddy, which etabets' Caddy imports.
+# Certificates come from Let's Encrypt on first request: the DNS record must point
+# at the box's Elastic IP, DNS only.
+dev.mymiraclepay.com {
+	encode gzip
+	reverse_proxy mmp-web:3000
+}
