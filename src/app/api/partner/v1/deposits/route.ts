@@ -122,7 +122,7 @@ export async function POST(req: Request) {
         kind: "partner_deposit",
         provider_key: p.id,
         provider_code: p.id.toUpperCase(),
-        provider_name: `${p.name} wallet top-up`,
+        provider_name: `${p.name}  reload`,
         account_number: playerId,
         amount_cents: amountCents,
         fee_cents: 0,
