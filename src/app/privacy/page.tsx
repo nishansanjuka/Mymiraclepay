@@ -210,6 +210,8 @@ export default function PrivacyPage() {
           <br />
           Email: <a className="font-semibold text-lime-600" href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <br />
+          Address: {SITE.address}
+          <br />
           Website: {SITE.domain}
         </p>
         <p>We appreciate your trust in Miracle Pay and remain committed to providing a secure and convenient digital payment experience.</p>

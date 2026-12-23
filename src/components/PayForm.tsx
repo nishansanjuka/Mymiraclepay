@@ -419,7 +419,7 @@ export function PayForm({
         )}
       </button>
       <p className={`flex items-center justify-center gap-1.5 text-xs ${dark ? "text-white/55" : "text-navy/50"}`}>
-        <ShieldCheck className="h-4 w-4 text-lime-600" /> Visa, Mastercard & more · Secured by Payments.lk
+        <ShieldCheck className="h-4 w-4 text-lime-600" /> Visa, Mastercard & more · Secure card payment
       </p>
     </form>
   );

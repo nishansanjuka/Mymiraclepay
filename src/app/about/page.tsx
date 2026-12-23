@@ -26,7 +26,7 @@ export default function AboutPage() {
         {[
           { Icon: Layers, t: "All in one place", d: "Mobile, electricity, water, internet, TV, wallets and driver payments." },
           { Icon: Zap, t: "Fast & easy", d: "Designed for your phone. Pay in a few taps, no account needed." },
-          { Icon: ShieldCheck, t: "Safe & secure", d: "Card payments are processed by Payments.lk. We never store card details." },
+          { Icon: ShieldCheck, t: "Safe & secure", d: "Card payments are processed by a secure payment gateway. We never store card details." },
         ].map(({ Icon, t, d }) => (
           <div key={t} className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-navy/5">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy text-lime">

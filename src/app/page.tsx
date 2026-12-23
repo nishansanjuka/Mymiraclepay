@@ -117,7 +117,7 @@ export default function Home() {
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {[
               { t: "Choose & enter", d: "Pick the service and type your number or account number." },
-              { t: "Pay securely", d: "Pay by card on the secure Payments.lk page." },
+              { t: "Pay securely", d: "Pay by card on a secure payment page." },
               { t: "Done!", d: "Your reload or bill payment is sent right away. Keep the receipt." },
             ].map((s, i) => (
               <li key={s.t} className="glass flex gap-4 rounded-2xl p-4">
@@ -140,7 +140,7 @@ export default function Home() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { Icon: Zap, t: "Fast", d: "Most reloads arrive within seconds." },
-            { Icon: ShieldCheck, t: "Secure", d: "Card details are handled by Payments.lk, never stored by us." },
+            { Icon: ShieldCheck, t: "Secure", d: "Card details are handled by a secure payment gateway, never stored by us." },
             { Icon: BadgeCheck, t: "Every provider", d: "Dialog, Mobitel, Hutch, Airtel, CEB, LECO, Water, SLT and more." },
             { Icon: Headphones, t: "Real support", d: `Call us on ${SITE.phone} if anything goes wrong.` },
           ].map(({ Icon, t, d }) => (

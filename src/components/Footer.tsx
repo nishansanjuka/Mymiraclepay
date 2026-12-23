@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/site";
-import { Mail, Phone, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
@@ -12,9 +12,6 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
             Reloads and bill payments for every major provider in Sri Lanka, in one simple place.
           </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80">
-            <ShieldCheck className="h-4 w-4 text-lime" /> Card payments secured by Payments.lk
-          </p>
         </div>
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-lime">Company</h3>
@@ -23,6 +20,8 @@ export function Footer() {
             <li><Link className="hover:text-white" href="/pay">All services</Link></li>
             <li><Link className="hover:text-white" href="/track">Track a payment</Link></li>
             <li><Link className="hover:text-white" href="/privacy">Privacy policy</Link></li>
+            <li><Link className="hover:text-white" href="/refund-policy">Refund policy</Link></li>
+            <li><Link className="hover:text-white" href="/terms">Terms &amp; conditions</Link></li>
           </ul>
         </div>
         <div>
@@ -37,6 +36,9 @@ export function Footer() {
               <a className="inline-flex items-center gap-2 hover:text-white" href={`mailto:${SITE.email}`}>
                 <Mail className="h-4 w-4" /> {SITE.email}
               </a>
+            </li>
+            <li className="inline-flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {SITE.address}
             </li>
             <li><Link className="hover:text-white" href="/help">Help & FAQ</Link></li>
           </ul>
