@@ -20,6 +20,8 @@ export function Footer() {
             <li><Link className="hover:text-white" href="/pay">All services</Link></li>
             <li><Link className="hover:text-white" href="/track">Track a payment</Link></li>
             <li><Link className="hover:text-white" href="/privacy">Privacy policy</Link></li>
+            <li><Link className="hover:text-white" href="/refund-policy">Refund policy</Link></li>
+            <li><Link className="hover:text-white" href="/terms">Terms &amp; conditions</Link></li>
           </ul>
         </div>
         <div>
