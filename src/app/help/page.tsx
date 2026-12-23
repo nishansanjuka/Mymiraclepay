@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Help & FAQ" };
 const FAQ = [
   { q: "Do I need an account?", a: "No. Choose a service, enter the number and amount, and pay by card. That's it." },
   { q: "How long does a reload take?", a: "Most mobile reloads arrive within seconds. Bill payments are sent to the provider right away and usually show on your account within a few minutes, though some providers take longer to update." },
-  { q: "Which cards can I use?", a: "Visa, Mastercard and other cards accepted by Payments.lk, our secure payment gateway. We never see or store your card number." },
+  { q: "Which cards can I use?", a: "Visa, Mastercard and other cards accepted by our secure payment gateway. We never see or store your card number." },
   { q: "I paid but the reload hasn't arrived.", a: `Open your receipt (Track or My payments) to see the status. If it says "We're confirming" or "We couldn't complete this yet", call us on ${SITE.phone} with your MMP reference. If we can't complete it, you get a full refund.` },
   { q: "I entered the wrong number.", a: `Contact us immediately on ${SITE.phone}. We'll try to help, but payments sent to a valid wrong number can't always be reversed, so please double-check before paying.` },
   { q: "Is there a fee?", a: "Any service fee is shown clearly before you pay, in the summary above the Pay button." },

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/site";
-import { Mail, Phone, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
@@ -11,9 +11,6 @@ export function Footer() {
           <Logo variant="dark" className="h-16 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
             Reloads and bill payments for every major provider in Sri Lanka, in one simple place.
-          </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80">
-            <ShieldCheck className="h-4 w-4 text-lime" /> Card payments secured by Payments.lk
           </p>
         </div>
         <div>
@@ -37,6 +34,9 @@ export function Footer() {
               <a className="inline-flex items-center gap-2 hover:text-white" href={`mailto:${SITE.email}`}>
                 <Mail className="h-4 w-4" /> {SITE.email}
               </a>
+            </li>
+            <li className="inline-flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {SITE.address}
             </li>
             <li><Link className="hover:text-white" href="/help">Help & FAQ</Link></li>
           </ul>
